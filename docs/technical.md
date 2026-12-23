@@ -54,9 +54,59 @@ uv run uvicorn backend.main:app --port 8000
 uv run streamlit run frontend/dashboard.py --server.port 8502
 ```
 
-The dashboard calls the API at `http://127.0.0.1:8000`, so start the API first.
+The dashboard calls the API at `http://127.0.0.1:8000` by default, so start the API first. To point it elsewhere, set the `API_URL` environment variable.
 
 To test the agent alone, run `adk web` from the project root and choose `backend.agents`.
+
+## Deployment
+
+Both parts live in this one repository. Each host deploys a different folder from it.
+
+```mermaid
+flowchart LR
+    repo["GitHub repository"]
+    st["Streamlit Community Cloud<br/>frontend/"]
+    rd["Render<br/>backend/"]
+    gm["Gemini API"]
+    repo -->|"deploys"| st
+    repo -->|"deploys"| rd
+    st -->|"HTTPS"| rd
+    rd -->|"HTTPS"| gm
+```
+
+`requirements.txt` lists every package both parts need. Streamlit Community Cloud and Render install from it. If you change dependencies in `pyproject.toml`, regenerate it with `uv export --no-hashes --no-emit-project --no-header > requirements.txt`.
+
+**1. Deploy the backend on Render first.** This gives you the API URL.
+
+1. In Render, choose **New > Web Service** and select this GitHub repository.
+2. Set these values:
+   - Runtime: Python
+   - Build command: `pip install -r requirements.txt`
+   - Start command: `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
+   - Health check path: `/health`
+3. Under **Environment**, add:
+   - `GOOGLE_API_KEY` = your Gemini key (keep it secret)
+   - `PYTHON_VERSION` = `3.12`
+4. Click **Create Web Service**. When it is live, copy its URL, for example `https://sales-api.onrender.com`.
+
+**2. Deploy the frontend on Streamlit Community Cloud.**
+
+1. Go to share.streamlit.io and click **Create app**.
+2. Choose this repository and the `main` branch.
+3. Set **Main file path** to `frontend/dashboard.py`.
+4. Under **Advanced settings**, choose Python 3.12.
+5. Under **Secrets**, add the API URL from step 1:
+   ```toml
+   API_URL = "https://sales-api.onrender.com"
+   ```
+   Streamlit exposes root-level secrets as environment variables, so the dashboard reads this value as `API_URL`.
+6. Click **Deploy**.
+
+**Notes**
+
+- Free services sleep when idle. The first load after a pause can take a minute.
+- The dashboard reads the CSV directly, so `data/` must stay in the repository.
+- Never commit `.env` or put the Gemini key in code. Keep it in Render's environment settings.
 
 ## Known limits
 
