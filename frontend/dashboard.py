@@ -19,20 +19,22 @@ from backend.analytics.summary import load_orders, run_sample_query  # noqa: E40
 STATUS_COLORS = {"Completed": "#d4edda", "Pending": "#fff3cd", "Cancelled": "#f8d7da"}
 PIE_COLORS = {"Completed": "#2e7d32", "Pending": "#f9a825", "Cancelled": "#c62828"}
 API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000")
+API_KEY = os.environ.get("API_KEY", "")
 
 
 def ask_api(question: str) -> dict:
     request = urllib.request.Request(
         f"{API_URL}/ask",
         data=json.dumps({"question": question}).encode(),
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "X-API-Key": API_KEY},
     )
     with urllib.request.urlopen(request, timeout=120) as response:
         return json.loads(response.read())
 
 
 def fetch_summary() -> str:
-    with urllib.request.urlopen(f"{API_URL}/summary", timeout=120) as response:
+    request = urllib.request.Request(f"{API_URL}/summary", headers={"X-API-Key": API_KEY})
+    with urllib.request.urlopen(request, timeout=120) as response:
         return json.loads(response.read())["summary"]
 
 
