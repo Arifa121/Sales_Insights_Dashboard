@@ -1,0 +1,20 @@
+[project]
+name = "Sales_Insights_Dashboard"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Arifa M Y", email = "arifaaamy@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=2.0.1",
+    "google-adk>=2.17.1",
+    "pandas>=3.1.2",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.69.0",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,31 @@
+order_id,order_date,region,sales_rep,product,units,unit_price,revenue,status
+ORD-1001,2026-07-03,North,Anna Weber,Laptop,12,850,10200,Completed
+ORD-1002,2026-07-08,South,Ravi Kumar,Monitor,30,220,6600,Completed
+ORD-1003,2026-07-14,East,Mei Chen,Software License,20,300,6000,Completed
+ORD-1004,2026-07-21,West,Lucas Martin,Headset,45,75,3375,Completed
+ORD-1005,2026-07-28,South,Ravi Kumar,Laptop,15,850,12750,Completed
+ORD-1006,2026-08-04,North,Anna Weber,Monitor,25,220,5500,Completed
+ORD-1007,2026-08-07,East,Mei Chen,Laptop,10,850,8500,Completed
+ORD-1008,2026-08-13,West,Lucas Martin,Docking Station,18,160,2880,Completed
+ORD-1009,2026-08-19,South,Ravi Kumar,Software License,22,300,6600,Completed
+ORD-1010,2026-08-26,North,Anna Weber,Headset,60,75,4500,Completed
+ORD-1011,2026-09-02,West,Lucas Martin,Laptop,9,850,7650,Completed
+ORD-1012,2026-09-09,South,Ravi Kumar,Docking Station,14,160,2240,Completed
+ORD-1013,2026-09-15,East,Mei Chen,Monitor,28,220,6160,Completed
+ORD-1014,2026-09-22,North,Anna Weber,Software License,26,300,7800,Completed
+ORD-1015,2026-09-29,West,Lucas Martin,Headset,40,75,3000,Cancelled
+ORD-1016,2026-10-05,East,Mei Chen,Laptop,11,850,9350,Completed
+ORD-1017,2026-10-09,North,Anna Weber,Docking Station,24,160,3840,Completed
+ORD-1018,2026-10-16,South,Ravi Kumar,Headset,20,75,1500,Cancelled
+ORD-1019,2026-10-22,West,Lucas Martin,Software License,18,300,5400,Completed
+ORD-1020,2026-10-29,North,Anna Weber,Laptop,14,850,11900,Completed
+ORD-1021,2026-11-03,East,Mei Chen,Docking Station,22,160,3520,Completed
+ORD-1022,2026-11-06,South,Ravi Kumar,Monitor,8,220,1760,Cancelled
+ORD-1023,2026-11-12,West,Lucas Martin,Laptop,13,850,11050,Completed
+ORD-1024,2026-11-18,North,Anna Weber,Laptop,85,850,72250,Completed
+ORD-1025,2026-11-25,East,Mei Chen,Headset,50,75,3750,Completed
+ORD-1026,2026-12-01,West,Lucas Martin,Monitor,32,220,7040,Completed
+ORD-1027,2026-12-04,South,Ravi Kumar,Headset,15,75,1125,Pending
+ORD-1028,2026-12-09,North,Anna Weber,Software License,30,300,9000,Pending
+ORD-1029,2026-12-14,East,Mei Chen,Laptop,12,850,10200,Completed
+ORD-1030,2026-12-18,West,Lucas Martin,Docking Station,20,160,3200,Pending

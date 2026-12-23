@@ -1,0 +1,106 @@
+{
+  "name": "sales_data",
+  "title": "Sales Data",
+  "description": "One row per sales order. revenue = units * unit_price.",
+  "path": "sales_data.csv",
+  "fields": [
+    {
+      "name": "order_id",
+      "type": "string",
+      "title": "Order ID",
+      "description": "Unique order identifier.",
+      "example": "ORD-1001",
+      "constraints": {
+        "required": true,
+        "unique": true,
+        "pattern": "ORD-\\d{4}"
+      }
+    },
+    {
+      "name": "order_date",
+      "type": "date",
+      "format": "%Y-%m-%d",
+      "title": "Order Date",
+      "description": "Date the order was placed (YYYY-MM-DD).",
+      "example": "2026-07-03",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "region",
+      "type": "string",
+      "title": "Region",
+      "description": "Sales region of the order.",
+      "constraints": {
+        "required": true,
+        "enum": ["North", "South", "East", "West"]
+      }
+    },
+    {
+      "name": "sales_rep",
+      "type": "string",
+      "title": "Sales Rep",
+      "description": "Full name of the sales representative.",
+      "example": "Anna Weber",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "product",
+      "type": "string",
+      "title": "Product",
+      "description": "Product sold.",
+      "constraints": {
+        "required": true,
+        "enum": ["Laptop", "Monitor", "Software License", "Headset", "Docking Station"]
+      }
+    },
+    {
+      "name": "units",
+      "type": "integer",
+      "title": "Units",
+      "description": "Number of units ordered.",
+      "example": 12,
+      "constraints": {
+        "required": true,
+        "minimum": 1
+      }
+    },
+    {
+      "name": "unit_price",
+      "type": "number",
+      "title": "Unit Price",
+      "description": "Price per unit.",
+      "example": 850,
+      "constraints": {
+        "required": true,
+        "minimum": 0
+      }
+    },
+    {
+      "name": "revenue",
+      "type": "number",
+      "title": "Revenue",
+      "description": "Order total, equal to units * unit_price.",
+      "example": 10200,
+      "constraints": {
+        "required": true,
+        "minimum": 0
+      }
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "title": "Status",
+      "description": "Order status.",
+      "constraints": {
+        "required": true,
+        "enum": ["Completed", "Pending", "Cancelled"]
+      }
+    }
+  ],
+  "primaryKey": ["order_id"],
+  "missingValues": [""]
+}

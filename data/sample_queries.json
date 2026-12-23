@@ -1,0 +1,76 @@
+{
+  "description": "Sample DuckDB queries for data/sales_data.csv (see schema.json). Run 'setup' first, then any query.",
+  "setup": "CREATE OR REPLACE VIEW sales AS SELECT * FROM read_csv('data/sales_data.csv', header = true, dateformat = '%Y-%m-%d');",
+  "queries": [
+    {
+      "id": "total_completed_revenue",
+      "description": "Total revenue from completed orders",
+      "sql": "SELECT SUM(revenue) AS total_completed_revenue FROM sales WHERE status = 'Completed';"
+    },
+    {
+      "id": "revenue_by_region",
+      "description": "Revenue by region (completed orders only)",
+      "sql": "SELECT region, SUM(revenue) AS revenue FROM sales WHERE status = 'Completed' GROUP BY region ORDER BY revenue DESC;"
+    },
+    {
+      "id": "revenue_by_product",
+      "description": "Revenue and units sold by product (completed orders only)",
+      "sql": "SELECT product, SUM(revenue) AS revenue, SUM(units) AS units_sold FROM sales WHERE status = 'Completed' GROUP BY product ORDER BY revenue DESC;"
+    },
+    {
+      "id": "rep_leaderboard",
+      "description": "Sales rep leaderboard with share of total completed revenue",
+      "sql": "SELECT sales_rep, SUM(revenue) AS revenue, ROUND(100.0 * SUM(revenue) / SUM(SUM(revenue)) OVER (), 1) AS pct_of_total FROM sales WHERE status = 'Completed' GROUP BY sales_rep ORDER BY revenue DESC;"
+    },
+    {
+      "id": "monthly_revenue_trend",
+      "description": "Monthly revenue trend (completed orders only)",
+      "sql": "SELECT STRFTIME(DATE_TRUNC('month', order_date), '%Y-%m') AS month, SUM(revenue) AS revenue, COUNT(*) AS orders FROM sales WHERE status = 'Completed' GROUP BY month ORDER BY month;"
+    },
+    {
+      "id": "cumulative_revenue",
+      "description": "Running total of completed revenue by order date",
+      "sql": "SELECT order_date, revenue, SUM(revenue) OVER (ORDER BY order_date, order_id) AS running_revenue FROM sales WHERE status = 'Completed' ORDER BY order_date, order_id;"
+    },
+    {
+      "id": "orders_by_status",
+      "description": "Order count and revenue by status",
+      "sql": "SELECT status, COUNT(*) AS orders, SUM(revenue) AS revenue FROM sales GROUP BY status ORDER BY orders DESC;"
+    },
+    {
+      "id": "revenue_at_risk",
+      "description": "Revenue from pending and cancelled orders",
+      "sql": "SELECT status, SUM(revenue) AS revenue_at_risk FROM sales WHERE status IN ('Pending', 'Cancelled') GROUP BY status;"
+    },
+    {
+      "id": "avg_order_value_by_region",
+      "description": "Average order value by region (completed orders only)",
+      "sql": "SELECT region, ROUND(AVG(revenue), 2) AS avg_order_value, COUNT(*) AS orders FROM sales WHERE status = 'Completed' GROUP BY region ORDER BY avg_order_value DESC;"
+    },
+    {
+      "id": "top_5_orders",
+      "description": "Top 5 largest completed orders",
+      "sql": "SELECT order_id, order_date, region, sales_rep, product, revenue FROM sales WHERE status = 'Completed' ORDER BY revenue DESC LIMIT 5;"
+    },
+    {
+      "id": "region_product_matrix",
+      "description": "Region by product revenue matrix (completed orders only)",
+      "sql": "PIVOT (SELECT region, product, revenue FROM sales WHERE status = 'Completed') ON product USING SUM(revenue) GROUP BY region;"
+    },
+    {
+      "id": "rep_best_product",
+      "description": "Each rep's best-selling product by units (completed orders only)",
+      "sql": "SELECT sales_rep, product, units_sold FROM (SELECT sales_rep, product, SUM(units) AS units_sold, ROW_NUMBER() OVER (PARTITION BY sales_rep ORDER BY SUM(units) DESC) AS rn FROM sales WHERE status = 'Completed' GROUP BY sales_rep, product) WHERE rn = 1 ORDER BY sales_rep;"
+    },
+    {
+      "id": "orders_in_date_range",
+      "description": "Orders between two dates (edit the dates to change the range)",
+      "sql": "SELECT order_id, order_date, region, product, revenue, status FROM sales WHERE order_date BETWEEN DATE '2026-09-01' AND DATE '2026-10-31' ORDER BY order_date;"
+    },
+    {
+      "id": "completion_rate_by_rep",
+      "description": "Share of each rep's orders that were completed",
+      "sql": "SELECT sales_rep, COUNT(*) AS total_orders, COUNT(*) FILTER (WHERE status = 'Completed') AS completed_orders, ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'Completed') / COUNT(*), 1) AS completion_pct FROM sales GROUP BY sales_rep ORDER BY completion_pct DESC;"
+    }
+  ]
+}
