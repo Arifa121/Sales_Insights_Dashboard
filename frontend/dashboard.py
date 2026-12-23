@@ -259,7 +259,11 @@ def chat_dialog() -> None:
                 answer = ask_api(question.strip())
             history.append({"role": "assistant", "content": answer["explanation"], "sql": answer["sql"], "rows": answer["rows"]})
         except urllib.error.HTTPError as err:
-            history.append({"role": "assistant", "content": f"The API returned an error ({err.code}). Check the API terminal for details."})
+            if err.code == 422:
+                message = "Please ask a question with at least 3 characters."
+            else:
+                message = f"The API returned an error ({err.code}). Check the API terminal for details."
+            history.append({"role": "assistant", "content": message})
         except (urllib.error.URLError, TimeoutError):
             history.append({"role": "assistant", "content": f"Could not reach the API at {API_URL}. Start it on port 8000 first."})
 

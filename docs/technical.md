@@ -42,9 +42,12 @@ Create `.env` in the project root:
 ```
 GOOGLE_API_KEY=your-key
 GEMINI_MODEL=gemini-2.5-flash
+API_KEY=choose-a-long-random-string
 ```
 
 `GEMINI_MODEL` is optional. The default is `gemini-2.5-flash`. Never commit `.env`.
+
+`API_KEY` protects the API. Every request must send it in the `X-API-Key` header. If `API_KEY` is not set on the server, the API returns 503 and refuses all requests. The dashboard reads the same value from its own `API_KEY` setting and sends it with each call.
 
 ## Running
 
@@ -89,11 +92,13 @@ flowchart LR
    - Runtime: Python
    - Build command: `pip install -r requirements.txt`
    - Start command: `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
-   - Health check path: `/health`
+   - Health check path: leave blank. `/health` now needs an API key, and Render's health check can't send one.
 3. Under **Environment**, add:
    - `GOOGLE_API_KEY` = your Gemini key (keep it secret)
+   - `API_KEY` = a long random string you choose (keep it secret)
    - `PYTHON_VERSION` = `3.12`
 4. Click **Create Web Service**. When it is live, copy its URL, for example `https://sales-api.onrender.com`.
+5. Test it with a key: `curl -H "X-API-Key: <your API_KEY>" https://sales-api.onrender.com/health`. Without a key you'll get 401, which is expected.
 
 **2. Deploy the frontend on Streamlit Community Cloud.**
 
@@ -104,6 +109,7 @@ flowchart LR
 5. Under **Secrets**, add the API URL from step 1:
    ```toml
    API_URL = "https://sales-api.onrender.com"
+   API_KEY = "the-same-key-as-the-API"
    ```
    Streamlit exposes root-level secrets as environment variables, so the dashboard reads this value as `API_URL`.
 6. Click **Deploy**.
