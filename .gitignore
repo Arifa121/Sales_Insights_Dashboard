@@ -1,10 +1,17 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
 
-# Virtual environments
-.venv
+# macOS
+.DS_Store
+
+# IDE settings
+.vscode/
+.idea/
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
+__pycache__/

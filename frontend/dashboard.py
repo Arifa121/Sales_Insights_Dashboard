@@ -1,4 +1,8 @@
+import json
+import os
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import altair as alt
@@ -10,16 +14,31 @@ st.set_page_config(page_title="Sales Insights", layout="wide")
 # Streamlit runs this file from frontend/, so add the project root to import `backend`.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from backend.analytics.summary import get_result, load_orders  # noqa: E402
+from backend.analytics.summary import load_orders, run_sample_query  # noqa: E402
 
 STATUS_COLORS = {"Completed": "#d4edda", "Pending": "#fff3cd", "Cancelled": "#f8d7da"}
 PIE_COLORS = {"Completed": "#2e7d32", "Pending": "#f9a825", "Cancelled": "#c62828"}
-CHAT_PLACEHOLDER_REPLY = "The chatbot isn't connected to Gemini yet. That comes next."
+API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000")
+
+
+def ask_api(question: str) -> dict:
+    request = urllib.request.Request(
+        f"{API_URL}/ask",
+        data=json.dumps({"question": question}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=120) as response:
+        return json.loads(response.read())
+
+
+def fetch_summary() -> str:
+    with urllib.request.urlopen(f"{API_URL}/summary", timeout=120) as response:
+        return json.loads(response.read())["summary"]
 
 
 @st.cache_data
 def load(query_id: str):
-    return get_result(query_id)
+    return run_sample_query(query_id)
 
 
 @st.cache_data
@@ -225,7 +244,7 @@ def render_sample_queries() -> None:
 @st.dialog("✨Talk to your data with our assistant", position="right")
 def chat_dialog() -> None:
     history = st.session_state.setdefault("chat_messages", [])
-    chat_box = st.container(height=200,border=True)
+    chat_box = st.container(height=650,border=True)
 
     with st.form("chat_form", clear_on_submit=True, border=False):
         question = st.text_input("Question", placeholder="Ask about your sales")
@@ -233,7 +252,14 @@ def chat_dialog() -> None:
 
     if submitted and question.strip():
         history.append({"role": "user", "content": question.strip()})
-        history.append({"role": "assistant", "content": CHAT_PLACEHOLDER_REPLY})
+        try:
+            with st.spinner("Thinking..."):
+                answer = ask_api(question.strip())
+            history.append({"role": "assistant", "content": answer["explanation"], "sql": answer["sql"], "rows": answer["rows"]})
+        except urllib.error.HTTPError as err:
+            history.append({"role": "assistant", "content": f"The API returned an error ({err.code}). Check the API terminal for details."})
+        except (urllib.error.URLError, TimeoutError):
+            history.append({"role": "assistant", "content": f"Could not reach the API at {API_URL}. Start it on port 8000 first."})
 
     with chat_box:
         if not history:
@@ -241,9 +267,27 @@ def chat_dialog() -> None:
         for message in history:
             with st.chat_message(message["role"]):
                 st.write(message["content"])
+                if message.get("sql"):
+                    st.code(message["sql"], language="sql")
+                if message.get("rows"):
+                    st.dataframe(pd.DataFrame(message["rows"]), hide_index=True)
 
 
 st.title("Q's Sales Insights Dashboard")
+
+st.subheader("AI summary")
+st.caption("Uses all orders, not the sidebar filters. Needs the API running on port 8000.")
+if st.button("✨Generate summary", icon=":material/auto_awesome:"):
+    try:
+        with st.spinner("Writing summary..."):
+            st.session_state["summary"] = fetch_summary()
+    except urllib.error.HTTPError as err:
+        st.error(f"The API returned an error ({err.code}). Check the API terminal for details.")
+    except (urllib.error.URLError, TimeoutError):
+        st.error(f"Could not reach the API at {API_URL}. Start it with: uv run uvicorn backend.main:app --port 8000")
+if "summary" in st.session_state:
+    st.markdown(st.session_state["summary"])
+
 filtered_orders = apply_filters(orders_table())
 
 if st.button("✨Talk to your data", icon=":material/chat:"):
