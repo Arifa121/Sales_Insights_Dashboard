@@ -277,7 +277,13 @@ st.title("Q's Sales Insights Dashboard")
 
 st.subheader("AI summary")
 st.caption("Uses all orders, not the sidebar filters. Needs the API running on port 8000.")
-if st.button("✨Generate summary", icon=":material/auto_awesome:"):
+summary_col, chat_col = st.columns(2)
+with summary_col:
+    generate_summary = st.button("✨Generate summary", icon=":material/auto_awesome:")
+with chat_col:
+    talk_to_data = st.button("✨Talk to your data", icon=":material/chat:")
+
+if generate_summary:
     try:
         with st.spinner("Writing summary..."):
             st.session_state["summary"] = fetch_summary()
@@ -290,7 +296,7 @@ if "summary" in st.session_state:
 
 filtered_orders = apply_filters(orders_table())
 
-if st.button("✨Talk to your data", icon=":material/chat:"):
+if talk_to_data:
     chat_dialog()
 
 interactive_tab, sample_tab = st.tabs(["Interactive dashboard", "Sample query results"])

@@ -56,7 +56,13 @@ uv run streamlit run frontend/dashboard.py --server.port 8502
 
 The dashboard calls the API at `http://127.0.0.1:8000` by default, so start the API first. To point it elsewhere, set the `API_URL` environment variable.
 
-To test the agent alone, run `adk web` from the project root and choose `backend.agents`.
+To test the ADK agents alone in the web, run this from the project root:
+
+```bash
+adk web
+```
+
+Then choose `backend.agents` in the browser page.
 
 ## Deployment
 
