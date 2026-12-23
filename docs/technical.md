@@ -71,7 +71,7 @@ Both parts live in this one repository. Each host deploys a different folder fro
 ```mermaid
 flowchart LR
     repo["GitHub repository"]
-    st["Streamlit Community Cloud<br/>frontend/"]
+    st["Render<br/>frontend/"]
     rd["Render<br/>backend/"]
     gm["Gemini API"]
     repo -->|"deploys"| st
